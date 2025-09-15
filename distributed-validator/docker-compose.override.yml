@@ -1,0 +1,147 @@
+version: '3.8'
+services:
+
+#                      ___  ____  _____ ____      _  _____ ___  ____                         
+# __/\____/\____/\__  / _ \|  _ \| ____|  _ \    / \|_   _/ _ \|  _ \   __/\____/\____/\__
+# \    /\    /\    / | | | | |_) |  _| | |_) |  / _ \ | || | | | |_) |  \    /\    /\    /
+# /_  _\/_  _\/_  _\ | |_| |  __/| |___|  _ <  / ___ \| || |_| |  _ <   /_  _\/_  _\/_  _\
+#   \/    \/    \/    \___/|_|   |_____|_| \_\/_/   \_\_| \___/|_| \_\    \/    \/    \/  
+
+#  ____  _____ ____  _   _            ___                       _              
+# | __ )| ____/ ___|| | | |          / _ \ _ __   ___ _ __ __ _| |_ ___  _ __  
+# |  _ \|  _| \___ \| | | |  _____  | | | | '_ \ / _ \ '__/ _` | __/ _ \| '__| 
+# | |_) | |___ ___) | |_| | |_____| | |_| | |_) |  __/ | | (_| | || (_) | |    
+# |____/|_____|____/ \___/   _   _   \___/| .__/ \___|_|  \__,_|\__\___/|_|    
+# | ____|_  _____  ___ _   _| |_(_) ___  _|_|   | |    __ _ _   _  ___ _ __       
+# |  _| \ \/ / _ \/ __| | | | __| |/ _ \| '_ \  | |   / _` | | | |/ _ \ '__|      
+# | |___ >  <  __/ (__| |_| | |_| | (_) | | | | | |__| (_| | |_| |  __/ |         
+# |_____/_/\_\___|\___|\__,_|\__|_|\___/|_| |_| |_____\__,_|\__, |\___|_|         
+#                                                           |___/                                                                            
+
+  besu-op1:
+    container_name: besu-op1
+    command:
+      - --network=${NETWORK:-hoodi}
+      - --data-path=/data
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-api="ETH,NET,WEB3"
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=${RPC_HTTP_PORT:-8545}
+      - --rpc-http-cors-origins=*
+      - --rpc-ws-enabled=true
+      - --rpc-ws-host=0.0.0.0
+      - --rpc-ws-port=${RPC_WS_PORT:-8546}
+      - --engine-rpc-enabled=true
+      - --engine-host-allowlist=*
+      - --engine-rpc-port=${ENGINE_RPC_PORT:-8551}
+      - --engine-jwt-secret=/shared/jwtsecret.hex
+      - --p2p-host=0.0.0.0
+      - --p2p-port=${P2P_BESU_PORT:-30303}
+      - --max-peers=25
+      - --sync-mode=SNAP
+      - --metrics-enabled=true
+      - --metrics-host=0.0.0.0
+      - --metrics-port=${METRICS_BESU_PORT:-9545}
+      - --metrics-category=BLOCKCHAIN,PEERS,PROCESS,RPC,SYNCHRONIZER,TRANSACTION_POOL
+      - --logging=INFO
+    volumes:
+      - ./besu-data:/data
+      - ./shared:/shared
+    ports:
+      - ${RPC_HTTP_PORT:-8545}:${RPC_HTTP_PORT:-8545} # HTTP RPC
+      - ${RPC_WS_PORT:-8546}:${RPC_WS_PORT:-8546}  # WebSocket RPC
+      - ${ENGINE_RPC_PORT:-8551}:${ENGINE_RPC_PORT:-8551}  # Engine API
+      - ${P2P_BESU_PORT:-30303}:${P2P_BESU_PORT:-30303}/tcp  # P2P TCP
+      - ${P2P_BESU_PORT:-30303}:${P2P_BESU_PORT:-30303}/udp  # P2P UDP
+      - ${METRICS_BESU_PORT:-9545}:${METRICS_BESU_PORT:-9545}  # Metrics
+
+#  _____ _____ _  ___   _            ___                       _              
+# |_   _| ____| |/ / | | |          / _ \ _ __   ___ _ __ __ _| |_ ___  _ __  
+#   | | |  _| | ' /| | | |  _____  | | | | '_ \ / _ \ '__/ _` | __/ _ \| '__| 
+#   | | | |___| . \| |_| | |_____| | |_| | |_) |  __/ | | (_| | || (_) | |    
+#   |_|_|_____|_|\_\\___/           \___/| .__/ \___|_|_ \__,_|\__\___/|_|    _       _               _                          
+#  / ___|___  _ __  ___  ___ _ __  ___ _ |_| ___     / / \ \   / /_ _| (_) __| | __ _| |_ ___  _ __  | |    __ _ _   _  ___ _ __ 
+# | |   / _ \| '_ \/ __|/ _ \ '_ \/ __| | | / __|   / /   \ \ / / _` | | |/ _` |/ _` | __/ _ \| '__| | |   / _` | | | |/ _ \ '__|
+# | |__| (_) | | | \__ \  __/ | | \__ \ |_| \__ \  / /     \ V / (_| | | | (_| | (_| | || (_) | |    | |__| (_| | |_| |  __/ |   
+#  \____\___/|_| |_|___/\___|_| |_|___/\__,_|___/ /_/       \_/ \__,_|_|_|\__,_|\__,_|\__\___/|_|    |_____\__,_|\__, |\___|_|  
+#                                                                                                                |___/
+  teku-op1:
+    container_name: teku-op1
+    command:
+      - --network=${NETWORK:-hoodi}
+      - --checkpoint-sync-url=${CHECKPOINT_SYNC_URL:-https://checkpoint-sync.hoodi.ethpandaops.io}
+      - --data-base-path=/data
+      - --ee-endpoint=${EE_ENDPOINT:-http://besu-op1:8551}
+      - --ee-jwt-secret-file=/shared/jwtsecret.hex
+      - --rest-api-enabled=true
+      - --rest-api-host-allowlist=*
+      - --rest-api-interface=0.0.0.0
+      - --rest-api-port=${REST_API_PORT:-5051}
+      - --rest-api-cors-origins=*
+      - --p2p-port=${P2P_TEKU_PORT:-9000}
+      - --p2p-interface=0.0.0.0
+      - --p2p-advertised-port=${P2P_TEKU_PORT:-9000}
+      - --metrics-enabled=true
+      - --metrics-interface=0.0.0.0
+      - --metrics-port=${METRICS_TEKU_PORT:-8008}
+      - --metrics-host-allowlist=*
+      - --log-destination=CONSOLE
+      - --validator-keys=/opt/charon/validator_keys:/opt/charon/validator_keys
+      - --validators-proposer-default-fee-recipient=${VALIDATOR_PROPOSER_FEE_RECIPIENT:-}
+      - --validators-builder-registration-default-enabled=false
+      - --logging=INFO
+    volumes:
+      - ./teku-data:/data
+      - ./.charon/validator_keys:/opt/charon/validator_keys
+      - ./shared:/shared
+    ports:
+      - ${REST_API_PORT:-5051}:${REST_API_PORT:-5051}  # Beacon API
+      - ${P2P_TEKU_PORT:-9000}:${P2P_TEKU_PORT:-9000}/tcp  # P2P TCP
+      - ${P2P_TEKU_PORT:-9000}:${P2P_TEKU_PORT:-9000}/udp  # P2P UDP
+      - ${METRICS_TEKU_PORT:-8008}:${METRICS_TEKU_PORT:-8008}  # Metrics
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${REST_API_PORT:-5051}/eth/v1/node/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+                                                                     
+#   ____ _   _    _    ____   ___  _   _            ___                       _              
+#  / ___| | | |  / \  |  _ \ / _ \| \ | |          / _ \ _ __   ___ _ __ __ _| |_ ___  _ __  
+# | |   | |_| | / _ \ | |_) | | | |  \| |  _____  | | | | '_ \ / _ \ '__/ _` | __/ _ \| '__| 
+# | |___|  _  |/ ___ \|  _ <| |_| | |\  | |_____| | |_| | |_) |  __/ | | (_| | || (_) | |    
+#  \____|_| |_/_/   \_\_| \_\\___/|_| \_|         _\___/| .__/ \___|_|  \__,_|\__\___/|_|    
+# |  _ \(_)___| |_ _ __(_) |__  _   _| |_ ___  __| | \ \|_|/ /_ _| (_) __| | __ _| |_ ___  _ __ 
+# | | | | / __| __| '__| | '_ \| | | | __/ _ \/ _` |  \ \ / / _` | | |/ _` |/ _` | __/ _ \| '__|
+# | |_| | \__ \ |_| |  | | |_) | |_| | ||  __/ (_| |   \ V / (_| | | | (_| | (_| | || (_) | |   
+# |____/|_|___/\__|_|  |_|_.__/ \__,_|\__\___|\__,_|    \_/ \__,_|_|_|\__,_|\__,_|\__\___/|_|   
+#  _____         _                 _                      ________     _________                
+# |_   _|__  ___| |__  _ __   ___ | | ___   __ _ _   _   / /  _ \ \   / /_   _\ \               
+#   | |/ _ \/ __| '_ \| '_ \ / _ \| |/ _ \ / _` | | | | | || | | \ \ / /  | |  | |              
+#   | |  __/ (__| | | | | | | (_) | | (_) | (_| | |_| | | || |_| |\ V /   | |  | |              
+#   |_|\___|\___|_| |_|_| |_|\___/|_|\___/ \__, |\__, | | ||____/  \_/    |_|  | |              
+#                                          |___/ |___/   \_\                  /_/   
+
+  charon-op1:
+    container_name: charon-op1
+    environment:
+      - CHARON_BEACON_NODE_ENDPOINTS=${CHARON_BEACON_NODE_ENDPOINTS:-http://teku-op1:5051}
+      - CHARON_BEACON_NODE_TIMEOUT=3s
+      - CHARON_BEACON_NODE_SUBMIT_TIMEOUT=4s
+      - CHARON_FALLBACK_BEACON_NODE_ENDPOINTS=
+      - CHARON_LOG_LEVEL=info
+      - CHARON_LOG_FORMAT=console
+      - CHARON_P2P_RELAYS=${CHARON_P2P_RELAYS:-https://0.relay.obol.tech,https://1.relay.obol.tech/}
+      - CHARON_P2P_EXTERNAL_HOSTNAME=${CHARON_P2P_EXTERNAL_HOSTNAME:-} # Empty default required to avoid warnings.
+      - CHARON_P2P_TCP_ADDRESS=0.0.0.0:${CHARON_PORT_P2P_TCP:-3610}
+      - CHARON_VALIDATOR_API_ADDRESS=0.0.0.0:3600
+      - CHARON_MONITORING_ADDRESS=0.0.0.0:${CHARON_MONITORING_PORT:-3620}
+      - CHARON_BUILDER_API=false
+      - CHARON_FEATURE_SET_ENABLE=
+      - CHARON_NICKNAME=
+      - CHARON_EXECUTION_CLIENT_RPC_ENDPOINT=${CHARON_EXECUTION_CLIENT_RPC_ENDPOINT:-http://besu-op1:8545}
+    ports:
+      - ${CHARON_PORT_P2P_TCP:-3610}:${CHARON_PORT_P2P_TCP:-3610}   # P2P networking
+      - ${CHARON_MONITORING_PORT:-3620}:${CHARON_MONITORING_PORT:-3620}   # Monitoring API
+    volumes:
+      - ./.charon:/opt/charon/.charon

@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 25s
+
+scrape_configs:
+  - job_name: 'besu'
+    static_configs:
+      - targets: ['besu-op1:9545', 'besu-op2:9546', 'besu-op3:9547', 'besu-op4:9548']
+    scrape_interval: 60s  # Slower scraping for Besu
+    scrape_timeout: 30s
+    metrics_path: /metrics
+    scheme: http
+
+  - job_name: 'teku'
+    static_configs:
+      - targets: ['teku-op1:8008', 'teku-op2:8009', 'teku-op3:8010', 'teku-op4:8011']
+    scrape_interval: 15s
+    metrics_path: /metrics
+    scheme: http
+
+  - job_name: 'charon'
+    static_configs:
+      - targets: ['charon-op1:3620', 'charon-op2:3621', 'charon-op3:3622', 'charon-op4:3623']
+    scrape_interval: 15s
+    metrics_path: /metrics
+    scheme: http  
